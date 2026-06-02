@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Islom Mamlakatlari — Test</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --surface: #18181f;
+    --surface2: #22222c;
+    --border: #2e2e3e;
+    --accent: #7c6af7;
+    --accent2: #a78bfa;
+    --green: #22c55e;
+    --green-bg: #052e16;
+    --green-border: #166534;
+    --red: #ef4444;
+    --red-bg: #2d0a0a;
+    --red-border: #7f1d1d;
+    --text: #f0eff8;
+    --muted: #7c7b96;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* DECORATIVE BG */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,106,247,0.08) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 3rem 1rem 2rem;
+    position: relative;
+    z-index: 1;
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(124,106,247,0.1);
+    border: 1px solid rgba(124,106,247,0.25);
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 1.2rem;
+  }
+  .header h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.2;
+    background: linear-gradient(135deg, #f0eff8 30%, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* MAIN WRAPPER */
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 1rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SETUP SCREEN */
+  #setup {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    text-align: center;
+  }
+  #setup h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  #setup p { color: var(--muted); font-size: 13px; margin-bottom: 1.5rem; }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .mode-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 14px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .mode-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .mode-btn.active {
+    background: rgba(124,106,247,0.15);
+    border-color: var(--accent);
+    color: var(--accent2);
+  }
+  .start-btn {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 40px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .start-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .progress-meta strong { color: var(--text); font-weight: 600; }
+  .progress-track {
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* QUESTION */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .q-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    font-family: 'Unbounded', sans-serif;
+  }
+  .q-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .opt {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'Noto Sans', sans-serif;
+    padding: 13px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .opt:hover:not(:disabled) {
+    background: var(--surface2);
+    border-color: var(--accent);
+    transform: translateX(3px);
+  }
+  .opt-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'Unbounded', sans-serif;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.18s;
+  }
+  .opt:hover:not(:disabled) .opt-label { background: var(--accent); color: #fff; }
+  .opt.correct {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: #86efac;
+  }
+  .opt.correct .opt-label { background: var(--green); color: #fff; }
+  .opt.wrong {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    color: #fca5a5;
+  }
+  .opt.wrong .opt-label { background: var(--red); color: #fff; }
+  .opt.reveal { background: var(--green-bg); border-color: var(--green-border); color: #86efac; }
+  .opt.reveal .opt-label { background: var(--green); color: #fff; }
+  .opt:disabled { cursor: default; transform: none; }
+
+  /* FEEDBACK */
+  .feedback {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+    margin-bottom: 1rem;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--green-bg); border: 1px solid var(--green-border); color: #86efac; }
+  .feedback.fail { background: var(--red-bg); border: 1px solid var(--red-border); color: #fca5a5; }
+
+  /* BOTTOM ROW */
+  .bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .streak { font-size: 13px; color: var(--muted); }
+  .next-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 28px;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+  }
+  .next-btn:hover { background: var(--accent2); }
+
+  /* RESULT */
+  #result { display: none; }
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+  }
+  .result-emoji { font-size: 52px; margin-bottom: 1rem; }
+  .result-score {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f0eff8, var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .result-pct { color: var(--muted); font-size: 15px; margin-bottom: 1rem; }
+  .result-msg {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 2rem;
+    max-width: 360px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .stat { text-align: center; }
+  .stat-val {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .result-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--muted);
+    font-family: 'Unbounded', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 12px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent2); }
+
+  /* QUIZ WRAP */
+  #quiz { display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-tag">Islom Mamlakatlari Iqtisodiyoti</div>
+  <h1>Test Savollari</h1>
+  <p>98 ta savol asosida interaktiv test</p>
+</div>
+
+<div class="container">
+
+  <!-- SETUP -->
+  <div id="setup">
+    <h2>Nechta savol ishlaysiz?</h2>
+    <p>Barcha savollar (takroriylar bilan) saqlab qolindi — jami 98 ta</p>
+    <div class="mode-grid">
+      <button class="mode-btn" onclick="setMode(20,this)">20 ta</button>
+      <button class="mode-btn" onclick="setMode(30,this)">30 ta</button>
+      <button class="mode-btn" onclick="setMode(50,this)">50 ta</button>
+      <button class="mode-btn" onclick="setMode(70,this)">70 ta</button>
+      <button class="mode-btn active" onclick="setMode(98,this)">Barchasi<br><small style="font-size:10px;font-weight:400">(98 ta)</small></button>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">Testni boshlash →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="qnum">Savol 1 / 97</span>
+        <strong id="scorebadge">To'g'ri: 0</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="prog" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-num" id="qlabel">SAVOL 1</div>
+      <div class="q-text" id="qtext"></div>
+    </div>
+
+    <div class="options" id="opts"></div>
+    <div class="feedback" id="fb"></div>
+
+    <div class="bottom-row">
+      <div class="streak" id="streak"></div>
+      <button class="next-btn" id="nextbtn">Keyingi →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result">
+    <div class="result-card">
+      <div class="result-emoji" id="remoji"></div>
+      <div class="result-score" id="rscore"></div>
+      <div class="result-pct" id="rpct"></div>
+      <div class="result-stats">
+        <div class="stat">
+          <div class="stat-val" id="stat-correct"></div>
+          <div class="stat-lbl">To'g'ri</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-wrong"></div>
+          <div class="stat-lbl">Noto'g'ri</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="stat-streak"></div>
+          <div class="stat-lbl">Max streak</div>
+        </div>
+      </div>
+      <div class="result-msg" id="rmsg"></div>
+      <div class="result-btns">
+        <button class="btn-outline" onclick="showSetup()">⚙ Sozlamalar</button>
+        <button class="start-btn" style="font-size:12px;padding:12px 24px" onclick="startQuiz()">↺ Qaytadan</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ALL_Q = [
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi....",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Jahondagi islom mamlakatlari soni",opts:["57ta","28 ta","31 ta","39ta"],a:0},
+  {q:"Islom mamlakatlari klassifikatsiyasiga ko'ra yuqori daromadli davlatlar ro'yxati",opts:["Qatar, Quvayt, BAA, Saudiya Arabistoni","Turkiya, Malaziya, Qozog'iston","Afg'oniston, Niger, Chad","Indoneziya, Somali, Mali, Eron"],a:0},
+  {q:"Indoneziya davlatining poytaxti qayer hisoblanadi?",opts:["Jakarta","Tokyo","Kuala-Lumpur","Singapur"],a:0},
+  {q:"Indoneziya davlatining rasmiy tili",opts:["Malay tili","Ingliz tili","Indonez tili","Arab tili"],a:2},
+  {q:"Indoneziya davlatining YAIMdagi sanoatning ulushi nechi foizni tashkil etadi?",opts:["38%","45,5%","17%","49%"],a:1},
+  {q:"Indoneziya davlatining nechi foiz aholisi shaharlarda istiqomat qiladi?",opts:["59,2%","69%","75%","49%"],a:0},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (2)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Indoneziya ma'muriy jihatdan nechta viloyatga bo'linadi?",opts:["35 ta","45 ta","29 ta","26ta"],a:3},
+  {q:"Malaziya davlatining poytaxti qayer hisoblanadi?",opts:["Nursulta","Putrajaya","Kuala-Lumpur","Anqara"],a:2},
+  {q:"Turkiyaning amaldagi konstitutsiyasi qachon qabul qilingan?",opts:["2004-yilda","1982-yilda","1994-yilda","1975-yilda"],a:1},
+  {q:"Turkiya respublikasi nechta viloyatdan iborat?",opts:["81ta","59 ta","75 ta","65 ta"],a:0},
+  {q:"Turkiya davlatining YAIMidagi sanoatning ulushi qancha?",opts:["35%","55%","65%","29%"],a:3},
+  {q:"Turkiya davlatining YAIM miqdori qancha (2024-yilgi miqdoriga ko'ra)?",opts:["906 mlrd dollar","509 mlrd dollar","609 mlrd dollar","506 mlrd dollar"],a:0},
+  {q:"Saudiya Arabiston mamlakatining pul birligi",opts:["dinor","ringgiti","riyol","riali"],a:2},
+  {q:"Saudiya Arabiston 2025-yil statistikasi ko'ra aholi soni bo'yicha nechanchi o'rinni egallagan?",opts:["44-o'rin","59-o'rin","38-o'rin","65-o'rin"],a:0},
+  {q:"Saudiya Arabistonning YAIM miqdori nechi trln dollarni tashkil etadi?",opts:["3 trln dollar","1,27 trln dollar","2 trln dollar","4 trln dollar"],a:1},
+  {q:"Saudiya Arabistonning Vision 2030 dasturi maqsadlari nimalardan iborat?",opts:["ijtimoiy islohotlar","iqtisodiy diversifikatsiya","sanoat va infratuzilma","barcha javoblar to'g'ri"],a:3},
+  {q:"Saudiya Arabistonning YAIMidagi sanoatning ulushi nechi foizni tashkil etadi?",opts:["47%","35%","55%","39%"],a:0},
+  {q:"Misr davlatining poytaxti qayer hisoblanadi?",opts:["Mashhad","Qohira","Karaj","Tehron"],a:1},
+  {q:"Misr Arab Respublikasi ma'muriy jihatdan nechta viloyatga bo'linadi?",opts:["45 ta","41 ta","35 ta","27ta"],a:3},
+  {q:"Misr aholisining nechi foizi shaharlarda istiqomat qiladi?",opts:["48,4%","39%","50%","65%"],a:0},
+  {q:"Misrning ishsizlik darajasi nechi foizni tashkil etadi?",opts:["15%","12%","10%","7,2%"],a:3},
+  {q:"Misrning amaldagi konstitutsiyasi nechinchi yil qabul qilingan?",opts:["1965-yil","1971-yil","1945-yil","1986-yil"],a:1},
+  {q:"Pokiston davlatining poytaxti qayer hisoblanadi?",opts:["Islomobod","Tehron","Tabriz","Karaj"],a:0},
+  {q:"Pokiston davlatining pul birligi to'g'ri ko'rsatilgan javobni belgilang.",opts:["riyol","dinor","Pokiston rupiyasi","riali"],a:2},
+  {q:"Pokiston davlatining mustaqillik kuni nechinchi yil hisoblanadi?",opts:["1947-yil","1956-yil","2001-yil","1999-yil"],a:0},
+  {q:"Pokiston davlatining amaldagi konstitutsiyasi nechanchi yil qabul qilingan?",opts:["1965-yil","1958-yil","1945-yil","1973-yil"],a:3},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (3)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Pokiston davlatining aholi tarkibini katta qismini (44,7%) kimlar tashkil qiladi?",opts:["Panjobliklar","Panshutlar","Sindlar","Urdular"],a:0},
+  {q:"Pokiston davlatining inflyatsiyasi nechi foizni tashkil etadi?",opts:["20%","17%","25%","12,5%"],a:3},
+  {q:"Pokiston davlatining ishsizlik darajasi nechi foizni tashkil etadi?",opts:["11%","9%","7,1%","21%"],a:2},
+  {q:"Eron davlatining poytaxti to'g'ri berilgan javobni belgilang.",opts:["Tehron","Penang","Melaka","Ipoh"],a:0},
+  {q:"Eron davlati maydoni to'g'ri ko'rsatilgan javobni belgilang.",opts:["5 mln km²","1,74 mln km²","3 mln km²","4 mln km²"],a:1},
+  {q:"Eron davlati ma'muriy jihatdan nechta tumanga bo'linadi?",opts:["27ta","35ta","31 ta","49 ta"],a:2},
+  {q:"Eron davlatining amaldagi konstitutsiyasi nechanchi yil qabul qilingan?",opts:["1979-yil","1945-yil","1956-yil","1976-yil"],a:0},
+  {q:"Eron davlatining inflyatsiyasi darajasi nechi foizni tashkil etadi?",opts:["40%","29%","15%","38,2%"],a:3},
+  {q:"Eron davlatining siyosiy-ma'muriy markazi va eng muhim iqtisodiy, madaniy va transport markazlaridan biri bo'lgan shahar qaysi?",opts:["Mashhad","Isfahon","Tehron","Tabriz"],a:2},
+  {q:"Bangladesh davlati poytaxti to'g'ri berilgan javobni belgilang.",opts:["Takka","G'azipur","Khulna","Dakka"],a:3},
+  {q:"Bangladesh davlati ma'muriy hududiy jihatdan nechta viloyatga bo'linadi?",opts:["7ta","11 ta","18 ta","25 ta"],a:0},
+  {q:"Bangladesh parlamenti (Milliy majlis) nechta deputatdan iborat?",opts:["225 ta","410 ta","330ta","120 ta"],a:2},
+  {q:"Bangladesh davlatining rasmiy tili to'g'ri belgilangan javobni belgilang.",opts:["Arab tili","Bengal tili","Ingliz tili","Malay tili"],a:1},
+  {q:"Bangladesh davlatidagi aholi soni to'g'ri belgilangan javobni belgilang.",opts:["177 818 044 kishi","100 588 125 kishi","120 007 050 kishi","156 580 621 kishi"],a:0},
+  {q:"Bangladesh davlati pul birligi berilgan javobni belgilang.",opts:["Riyol","Taili","Dakka","Takka"],a:3},
+  {q:"Bangladesh aholisining nechi foizi qishloq xo'jaligi bilan band?",opts:["45%","39%","49%","59%"],a:0},
+  {q:"BAA ning umumiy aholisi soni taxminan nechi kishini tashkil etadi?",opts:["9 million 310 ming","21 million 210 ming","11 million 346 ming","17 million 346 ming"],a:2},
+  {q:"Dunyodagi eng qimmat valyuta hisoblangan Quvayt milliy pul birligi nima?",opts:["Dinor","Riyol","Riali","Rupiy"],a:0},
+  {q:"Neft mahsulotlarini jahon bozoriga chiqaradigan Quvaytning yirik portlaridan biri qaysi?",opts:["Klang porti","Shahid Raji","Imom Humayni","Mina al-Ahmadi"],a:3},
+  {q:"Quvaytning davlat tuzumi va boshqaruv shakli qaysi?",opts:["Konstitutsiyaviy monarxiya","Parlament respublikasi","Prezident respublikasi","Mutloq monarxiya"],a:0},
+  {q:"Quvayt iqtisodiyotida qaysi tarmoq YAIMning yarmidan ko'prog'ini tashkil qiladi?",opts:["Xizmatlar","Sanoat","Turizm","Savdo"],a:1},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (4)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Quvaytning yuqori YAIM ko'rsatkichlari asosan qaysi omil bilan bog'liq?",opts:["Qishloq xo'jaligi","Turizmning ustunligi","Neft va gaz sanoati","IT sohasining rivojlanishi"],a:2},
+  {q:"Quvayt iqtisodiyoti hajmini ifodalovchi YAIM miqdori qaysi javobda to'g'ri ko'rsatkich?",opts:["87 mlrd dollar","157,47 mlrd dollar","320 mlrd dollar","45 mlrd dollar"],a:1},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (5)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Qatar davlatining poytaxti to'g'ri belgilangan javobni belgilang.",opts:["Al-Xor","Al Azhar","Doha","Qatar"],a:2},
+  {q:"Nigeriya davlati poytaxti to'g'ri berilgan javobni belgilang.",opts:["Abuja","Lagos","Kano","Ibadan"],a:0},
+  {q:"Nigeriya davlati pul birligi to'g'ri berilgan javobni belgilang.",opts:["Dinor","Naysu","Nuyru","Nayra"],a:3},
+  {q:"Nigeriya davlatida asosan qaysi din vakillari istiqomat qiladi?",opts:["Musulmonlar","Nasroniylar","Buddistlar","Xristianlar"],a:0},
+  {q:"Jazoir davlatining poytaxti to'g'ri berilgan javobni belgilang.",opts:["Jazoir shahri","Vahron shahri","Annoba shahri","Qusantina shahri"],a:0},
+  {q:"Tunis davlati inflyatsiyasi miqdori 2023-yilgi qaydga ko'ra necha foizga ko'tarilgan?",opts:["11%","9,3%","15%","7%"],a:1},
+  {q:"Tunis davlati inson taraqqiyoti indeksi bo'yicha nechinchi o'rinni egallaydi?",opts:["150-o'rinni","170-o'rinni","70-o'rinni","101-o'rinni"],a:3},
+  {q:"Marokashning boshqaruv shakli qanday?",opts:["Konstitutsiyaviy monarxiya","Prezidentlik respublikasi","Mutloq monarxiya","Parlament respublika"],a:0},
+  {q:"Marokash qaysi geografik hududda joylashgan?",opts:["Janubiy Amerika g'arbida","Shimoliy Afrika shimoli-g'arbida","Sharqiy Osiyoda","Markaziy Afrikada"],a:1},
+  {q:"Marokashning rasmiy davlat tili qaysi hisoblanadi?",opts:["Arab va berber tillari","Arab va fransuz tillari","Arab va ingliz tillari","Faqat arab tili"],a:0},
+  {q:"Marokash davlati poytaxti to'g'ri berilgan qatorni belgilang.",opts:["Kasablanka","Marrakesh","Rabat","Tanjir"],a:2},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (6)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Bahrayn davlatining poytaxti qaysi?",opts:["Doha","Manama","Abu-Dabi","Quvayt"],a:1},
+  {q:"Bahrayn qaysi geografik hududda joylashgan?",opts:["Janubiy Osiyo","Shimoliy Afrika","Fors ko'rfazidagi orol davlati","Markaziy Osiyo"],a:2},
+  {q:"Bahrayn davlatining rasmiy tili to'g'ri berilgan javobni belgilang.",opts:["Arab tili","Ingliz tili","Fors tili","Turk tili"],a:0},
+  {q:"Yaman Respublikasining poytaxti qaysi shahar?",opts:["Adan","Taiz","Sano'a","Hodayda"],a:2},
+  {q:"Neft mahsulotlarini jahon bozoriga chiqaradigan Quvaytning yirik portlaridan biri qaysi? (2)",opts:["Klang porti","Shahid Raji","Imom Humayni","Mina al-Ahmadi"],a:3},
+  {q:"Misr davlatining poytaxti qayer hisoblanadi? (2)",opts:["Mashhad","Qohira","Karaj","Tehron"],a:1},
+  {q:"Jazoir davlatida ta'lim nechi yoshgacha bepul va majburiy hisoblanadi?",opts:["21 yoshgacha","12 yoshgacha","16 yoshgacha","18 yoshgacha"],a:2},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (7)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Saudiya Arabiston mamlakatining pul birligi (2)",opts:["dinor","ringgiti","riyol","riali"],a:2},
+  {q:"Pokiston davlatining amaldagi konstitutsiyasi nechanchi yil qabul qilingan? (2)",opts:["1965-yil","1958-yil","1945-yil","1973-yil"],a:3},
+  {q:"Indoneziya davlatining nechi foiz aholisi shaharlarda istiqomat qiladi? (2)",opts:["59,2%","69%","75%","49%"],a:0},
+  {q:"Yaman iqtisodiyotidagi asosiy eksport mahsuloti qaysi?",opts:["Neft","Paxta","Oltin","Qahva"],a:0},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (8)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"O'zbekiston va Bangladesh o'rtasidagi diplomatik munosabatlar qachon o'rnatildi?",opts:["1992-yil 15-oktyabr","1991-yil 1-sentabr","1993-yil 21-mart","1994-yil 31-avgust"],a:0},
+  {q:"Turkiya qachon \"Islom hamkorligi tashkilotiga\" a'zo bo'lgan?",opts:["1953-yil","1969-yil","1943-yil","1983-yil"],a:1},
+  {q:"BAA maydoni to'g'ri ko'rsatilgan javobni belgilang.",opts:["90 ming km²","79 ming km²","65 ming km²","83 ming 600 km²"],a:3},
+  {q:"Bahrayn davlatida UNESCO ro'yxatiga kiritilgan meros ro'yxatini belgilang.",opts:["barcha javoblar to'g'ri","Bahrayn qal'asi","Marvarid yo'li","Dilmun tepaliklari"],a:0},
+  {q:"Bahrayn davlatining import hamkorlari to'g'ri belgilangan javobni belgilang.",opts:["barcha javoblar to'g'ri","Saudiya Arabiston","Xitoy va AQSh","Hindiston"],a:0},
+  {q:"Bahrayn davlatining eksport tarkibini asosan qaysi mahsulot egallaydi?",opts:["Alyuminiy","Neft","Mis","Ruda"],a:1},
+  {q:"Bahrayn davlatida o'rtacha umr ko'rish davomiyligi nechi yosh?",opts:["90 yosh","70 yosh","87,7 yosh","67 yosh"],a:2},
+  {q:"Bahrayn davlati aholisi dunyo reytingida nechanchi o'rinni egallagan?",opts:["153-o'rinni","140-o'rinni","110-o'rinni","130-o'rinni"],a:0},
+  {q:"Livanning rasmiy tili berilgan javobni belgilang.",opts:["Turk tili","Ingliz tili","Fransuz tili","Arab tili"],a:3},
+  {q:"Livan qaysi davlatlar bilan chegaradosh?",opts:["Suriya va Isroil","Turkiya va Isroil","Iroq va Suriya","Isroil va Iordaniya"],a:0},
+  {q:"Livan qaysi dengiz bo'yida joylashgan?",opts:["Qizil dengiz","Arab dengizi","O'rta yer dengizi","Kaspiy dengizi"],a:2},
+  {q:"Livan respublikasining poytaxti qaysi shahar hisoblanadi?",opts:["Tripoli","Sidon","Bayrut","Tir"],a:2},
+  {q:"Islom mamlakatlari iqtisodiyoti fani kompleks fan hisoblanib quidagi fanlar bilan chambarchas bog'liq holda rivojlanadi (9)",opts:["barcha javoblar to'g'ri","iqtisodiy nazariya","iqtisodiy davr","islom iqtisodiyoti"],a:0},
+  {q:"Sudan qaysi yili mustaqillikga erishgan?",opts:["1963-yil","1960-yil","1950-yil","1956-yil"],a:3},
+  {q:"Sudan davlatining eng uzun daryosi qaysi daryo hisoblanadi?",opts:["Nil","Kongo","Niger","Zambezi"],a:0},
+  {q:"Sudan davlati poytaxti to'g'ri berilgan javobni belgilang.",opts:["Port-Sudan","Omdurman","Xartum","Kassala"],a:2},
+  {q:"Yaman iqtisodiyotidagi asosiy eksport mahsuloti qaysi? (2)",opts:["Neft","Paxta","Oltin","Qahva"],a:0},
+  {q:"Yaman g'arbdan qaysi dengizga tutashadi?",opts:["O'rta dengiz","Arab dengizi","Qizil dengiz","Kaspiy dengizi"],a:2},
+  {q:"Yaman qaysi yarim orolda joylashgan?",opts:["Hindiston yarimo'roli","Sinay yarimo'roli","Somali yarimo'roli","Arab yarim oroli"],a:3}
+];
+
+const LABELS = ['A','B','D','E'];
+let questions = [], cur = 0, score = 0, streak = 0, maxStreak = 0, wrongCount = 0, answered = false, selectedCount = 98;
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function setMode(n, btn) {
+  selectedCount = n;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function showSetup() {
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('setup').style.display = 'block';
+}
+
+function startQuiz() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('result').style.display = 'none';
+  questions = shuffle([...ALL_Q]).slice(0, selectedCount);
+  cur = 0; score = 0; streak = 0; maxStreak = 0; wrongCount = 0; answered = false;
+  document.getElementById('quiz').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[cur];
+  answered = false;
+  const pct = (cur / questions.length) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('qnum').textContent = 'Savol ' + (cur + 1) + ' / ' + questions.length;
+  document.getElementById('scorebadge').textContent = "To'g'ri: " + score;
+  document.getElementById('qlabel').textContent = 'SAVOL ' + (cur + 1);
+  document.getElementById('qtext').textContent = q.q;
+
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback'; fb.textContent = '';
+  document.getElementById('nextbtn').style.display = 'none';
+  updateStreak();
+
+  const opts = document.getElementById('opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-label">${LABELS[i]}</span><span>${o}</span>`;
+    btn.onclick = () => choose(i, btn);
+    opts.appendChild(btn);
+  });
+}
+
+function choose(i, btn) {
+  if (answered) return;
+  answered = true;
+  const q = questions[cur];
+  document.querySelectorAll('.opt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('fb');
+  if (i === q.a) {
+    score++; streak++; if (streak > maxStreak) maxStreak = streak;
+    btn.classList.add('correct');
+    fb.textContent = '✓ To\'g\'ri javob!';
+    fb.className = 'feedback show ok';
+  } else {
+    streak = 0; wrongCount++;
+    btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[q.a].classList.add('reveal');
+    fb.textContent = '✗ Noto\'g\'ri. To\'g\'ri javob: ' + LABELS[q.a] + ') ' + q.opts[q.a];
+    fb.className = 'feedback show fail';
+  }
+  document.getElementById('scorebadge').textContent = "To'g'ri: " + score;
+  updateStreak();
+  const nb = document.getElementById('nextbtn');
+  nb.style.display = 'inline-block';
+  nb.textContent = cur === questions.length - 1 ? 'Natijani ko\'rish →' : 'Keyingi →';
+}
+
+function updateStreak() {
+  const el = document.getElementById('streak');
+  if (streak >= 3) el.textContent = '🔥 ' + streak + ' ketma-ket to\'g\'ri';
+  else if (streak > 0) el.textContent = '✦ ' + streak + ' streak';
+  else el.textContent = '';
+}
+
+document.getElementById('nextbtn').onclick = function () {
+  cur++;
+  if (cur >= questions.length) showResult();
+  else renderQ();
+};
+
+function showResult() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+  const pct = Math.round((score / questions.length) * 100);
+  let emoji = '😊', msg = '';
+  if (pct >= 90) { emoji = '🏆'; msg = 'Ajoyib natija! Siz ushbu mavzuni a\'lo darajada bilasiz!'; }
+  else if (pct >= 75) { emoji = '🎯'; msg = 'Yaxshi natija! Bilimlaringiz puxta, ozgina takrorlash kerak.'; }
+  else if (pct >= 55) { emoji = '📚'; msg = 'O\'rtacha natija. Islom mamlakatlarini qayta o\'rganing.'; }
+  else { emoji = '💪'; msg = 'Ko\'proq o\'qish kerak. Materiallarni takrorlang va qayta urinib ko\'ring!'; }
+  document.getElementById('remoji').textContent = emoji;
+  document.getElementById('rscore').textContent = score + '/' + questions.length;
+  document.getElementById('rpct').textContent = pct + '% to\'g\'ri javob';
+  document.getElementById('stat-correct').textContent = score;
+  document.getElementById('stat-wrong').textContent = wrongCount;
+  document.getElementById('stat-streak').textContent = maxStreak;
+  document.getElementById('rmsg').textContent = msg;
+}
+</script>
+</body>
+</html>
